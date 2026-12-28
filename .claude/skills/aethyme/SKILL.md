@@ -1,16 +1,22 @@
 ---
 name: aethyme
-description: Use Aethyme's high-level Explore intents, current repository
-  analyzers, and code graph for navigation, caller tracing, derived facts,
-  dead-code analysis, and task context.
+description: Use Aethyme's ranked text search (explore) for "where is X" when you
+  do not know the name, plus broker and commit policy. The symbol-graph
+  commands (callers, facts, dead-code, task context) are experimental.
 ---
 
 # Aethyme Navigation
 
-Use this skill for repository navigation, task localization, caller tracing,
-dead-code analysis, graph context, compact task packs, and the repository's
-broker and commit policy. Start with this contract; load a reference only if
-the first result is insufficient.
+Use this skill for repository navigation and the broker and commit policy.
+Load a reference only if needed. Pick by what you know:
+
+- A name, path or string you know: `rg` (or a direct read).
+- Only a description of the behavior: `explore` (below), a ranked text search
+  of about 1-2 s that does not read the symbol graph.
+- Callers, dead code, task packs: the symbol-graph commands (`graph`, `task`,
+  `query`, `facts`, `analyze`) are experimental, not built by default, and
+  low-recall (measured TypeScript caller recall 0.26). Their output is a lead,
+  never evidence of absence. See `references/graph-task.md`.
 
 ## Setup
 
@@ -19,15 +25,19 @@ AETHYME_BIN="${AETHYME_BIN:-aethyme}"
 REPO="$PWD"
 ```
 
-Important: `python -m src.cli ...` was removed — the Python CLI no longer
-exists, so that spelling fails outright. Use the `aethyme` binary for
-graph, task, facts, intents, analyze, enhance, and Explore.
+`python -m src.cli ...` was removed and fails; use the `aethyme` binary.
+
+## Lease Overlaps
+
+Path leases (who edits which paths) never block edits, claims or submit: an
+overlap is information. Build/cache slots (host resources) may make a command
+wait. The session holder (task lease) refuses another process's state-changing
+commands, never reads. Never edit another session's tree.
 
 ## Default Contract
 
-Explore is a navigation aid, not an authority: every result is verified against
-source before it is relied on. It is most useful for "where is X" questions;
-skip it when a direct read or a tiny grep already answers the task.
+Explore is a ranked text search. It is a navigation aid, not an authority: verify
+every result against source. Skip it when `rg` or a direct read already answers.
 
 1. One call for the common case. It prints the compact projection and the top
    2 verified source spans (at most 80 lines each):
@@ -56,28 +66,25 @@ AETHYME_JSON="$(mktemp -t aethyme-explore.XXXXXX.json)"
    and the whole post-Explore source verification under about 200 lines.
 
 4. If `safe_to_use_as_answer=false`, follow `verification_steps` and the top
-   subsystem lanes as an investigation plan. Do not run broad `rg`, `rg
-   --files`, repository-wide grep, multi-file `sed`, or `rg -C` context dumps
-   unless the top targets fail.
+   subsystem lanes as an investigation plan. A targeted `rg` for a name Explore
+   surfaced is always fine. Do not run broad `rg`, `rg --files`,
+   multi-file `sed`, or `rg -C` context dumps unless the top targets fail.
 
-5. Escalate deliberately. Prefer one deeper Explore call over several unrelated
-   commands. Use `--depth 1/2/3` only when the previous result did not provide
-   enough evidence to act.
+5. Escalate deliberately: one deeper call (`--depth 1/2/3`) beats several
+   unrelated commands, and only when the last result lacked evidence to act.
 
 ## Load References Only When Needed
 
 - `references/explore.md`: depth, intent, trust/observability, retry rules.
-- `references/graph-task.md`: graph views, task scope, context/prompt packs.
-- `references/dead-code.md`: usage-boundary, public API, facts, ambiguity.
+- `references/graph-task.md`, `references/dead-code.md`: experimental graph.
 - `references/broker.md`: sessions, leases, gates, Git/GitHub coordination,
   publication, advisories, recovery.
 - `references/policy.md`: commit format, branch and review practice, generated
-  files and overrides, verifying the enhancement.
+  files, reporting knowledge changes and trial telemetry, verifying a deploy.
+- `references/knowledge.md`: set up and keep product knowledge.
 
 ## When Not To Use Aethyme
 
-- A simple file read, exact path lookup, or tiny grep already answers the task.
-- You already have one decisive Aethyme result and only need narrow source
-  verification.
-- The task asks for eval baselines, prior reports, or generated reference
-  artifacts as evidence; those must not be used for benchmark answers.
+- `rg`, a file read or an exact path lookup already answers the task.
+- You hold one decisive result and need only narrow source verification.
+- The task asks for eval baselines or prior reports as evidence; never use them.

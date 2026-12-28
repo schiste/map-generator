@@ -1,8 +1,17 @@
-# Graph And Task Reference
+# Experimental Symbol Graph Reference
 
-Read this for graph views, task scope, task packs, and context-pack assembly.
-Prefer `explore` first for broad questions; use these commands after you have a
-candidate node, symbol, area, or task.
+**Experimental. The symbol graph is not built by default, and its output is a
+lead to verify, not evidence.** Measured on a TypeScript and Python monorepo
+(2026-12-10): TypeScript caller recall 0.26 (no JSX edges, 30% of symbols "node
+not found"), Python recall 0.53 at precision 0.70, and dead-code output two
+thirds false positives. A missing caller means "not found", never "not
+called". The commands below are grouped here for that reason: `graph
+callers/callees/node/expand/overview`, `graph impact`, `task *`, `query *`,
+`facts *` and `analyze dead-code`.
+
+Use `rg` for names you know and `explore` for ranked text search; reach for
+these commands only after you have a candidate node, symbol, area, or task and
+you accept the limits above.
 
 ## Table Of Contents
 
@@ -18,7 +27,7 @@ candidate node, symbol, area, or task.
 
 **Every `aethyme graph`, `aethyme task`, `aethyme query`, `aethyme facts` and
 `aethyme analyze` command below reads a local graph store. If that store is
-absent, they all refuse.** Explore is the exception: it works without one.
+absent, they all refuse.** Explore does not read the store at all.
 
 Graph authority is **disabled by default**. In a repository that has not been
 enrolled, every command on this page fails. Check before building a plan on
@@ -36,9 +45,8 @@ aethyme graph status --repo "$REPO"
   fields instead of the exit code when you are parsing.
 
 If it reports that graph authority is disabled, enrollment is a repository
-change and not yours to make unprompted — say so and fall back to `explore`,
-which needs no store. Never fall back to repo-wide `rg`/`find` merely because
-the graph is unavailable; report the posture instead.
+change and not yours to make unprompted. Say so and carry on with `rg` and
+`explore`, which need no store.
 
 ## Repository Orientation
 
@@ -98,7 +106,8 @@ aethyme graph impact --repo "$REPO" --revision HEAD --diff <file-or-"text">
 ```
 
 Add `--mode imports` for an import-level view and `--json` for machine output.
-This is the highest-value pre-edit command in the toolset. The report states its
+This is the most useful of the graph commands before an edit (`--mode imports`
+answers the file-level question best). The report states its
 own `status` and `confidence`: when the graph does not match the requested
 revision it withholds paths and says so — treat that as "verify manually", not
 as "no impact".
@@ -134,9 +143,8 @@ pack is too large, narrow the task or anchor before asking for a larger pack.
 ## Verification Discipline
 
 Graph/task output is a candidate selector, not a substitute for reading code.
-After a graph or task command, verify with targeted file reads or symbol grep
-against the returned paths. Avoid raw `rg --files`, broad `find`, or
-repo-wide grep unless Aethyme returned no usable candidates.
+After a graph or task command, verify with targeted file reads or `rg` for the
+symbol names against the returned paths.
 
 Two ways the graph can quietly disagree with the source you are reading:
 
