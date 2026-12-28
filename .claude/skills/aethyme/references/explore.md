@@ -13,10 +13,15 @@ Explore depth or intent to use.
 
 ## Default Flow
 
-Explore ranks candidates; it does not decide. Treat every result as a
-navigation aid and verify it against source before relying on it. Explore
-earns its keep on "where is X" questions. It is not a mandatory first step,
-and a direct read or a tiny grep is the better tool when it already answers.
+Explore is a ranked text search over the working tree: it scores files and
+symbols by how well their text matches the request and prints the best spans.
+It takes about 1-2 s, and it does not read the symbol graph (`--use-graph`
+opts into that experimental path; it measured worse and slower). It ranks
+candidates; it does not decide. Treat every result as a navigation aid and
+verify it against source before relying on it. Explore earns its keep on
+"where is X" questions when you do not know the name. It is not a mandatory
+first step: use `rg` for a name you know, and a direct read when that already
+answers.
 
 For most questions, one call is enough. `--format brief` prints the compact
 projection (trust, readiness, subsystems, verification steps) and the top 2
@@ -50,8 +55,9 @@ Verify from the bounded source spans first. Read full target files only if
 those spans are insufficient. Read only the missing line range from one target
 at a time, keep each manual verification command under about 120 output lines /
 20k chars, and keep the whole post-Explore source verification under about 200
-lines. Do not run broad `rg`, `rg --files`, repository-wide grep, multi-file
-`sed`, or `rg -C` context dumps unless the top targets fail.
+lines. A targeted `rg` for a name Explore surfaced is always fine; do not run
+`rg --files`, multi-file `sed`, or `rg -C` context dumps unless the top targets
+fail.
 
 ## Progressive Disclosure: `--depth`
 
@@ -96,7 +102,8 @@ implement this behavior" tasks:
 ```
 
 Use `usage_boundary_query` for dead-code, public API caller audits, or
-boundary usage questions:
+boundary usage questions. This intent is experimental: it reads the symbol
+graph store and fails over to text search when none is materialized:
 
 ```bash
 "$AETHYME_BIN" explore --repo "$REPO" --intent usage_boundary_query --request "<user request>" --scope "<directory>" --search-root src --search-root tests --format answer-json --show-observability
@@ -110,12 +117,15 @@ aethyme intents --request "<user request>" --format compact-json
 
 ## Retry Rules
 
-If `degraded_reasons` reports a graph timeout, read
-`observability.degradation_guidance` before retrying. For very large
-repositories where first-response speed matters more than graph coverage, pass:
+The default text-search answer reports `degraded_reasons: ["graph_store_not_used"]`;
+that is the normal state, not a fault. The rest of this section applies to the
+experimental `--use-graph` path only. If `degraded_reasons` reports a graph
+timeout, read `observability.degradation_guidance` before retrying. For very
+large repositories where first-response speed matters more than graph
+coverage, pass:
 
 ```bash
-"$AETHYME_BIN" explore --repo "$REPO" --request "<user request>" --format answer-json --show-observability --params '{"graph_query_timeout_ms":500}'
+"$AETHYME_BIN" explore --repo "$REPO" --use-graph --request "<user request>" --format answer-json --show-observability --params '{"graph_query_timeout_ms":500}'
 ```
 
 Retry with a narrower request when the first result names an area but not a

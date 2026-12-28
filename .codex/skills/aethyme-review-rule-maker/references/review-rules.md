@@ -28,8 +28,8 @@ condition matches every change.
 | `areas` | list | no | `Area:` values the author declared. |
 | `surfaces` | list | no | `Surface:` values the author declared. |
 | `min_risk` | string | no | Declared `Risk:` at or above this level. |
-| `from_fork` | bool | no | Only when the change comes from a fork. |
-| `first_time_contributor` | bool | no | Only when the author has not landed here before. |
+| `from_fork` | bool | no | Only when the change comes from a fork. When the provider does not say, `require` waits for a later run unless `include_forks = true`. |
+| `first_time_contributor` | bool | no | Only when the author has not landed here before. When the provider does not say, `require` still applies; `waive`, `labels` and `comment` do not. |
 | `authored_by_model` | bool | no | `true` only when a `Model:` trailer names one; `false` only when none does. |
 | `models` | list | no | Only when the declared `Model:` is one of these, compared case-insensitively. |
 
