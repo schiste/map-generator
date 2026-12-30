@@ -30,8 +30,15 @@ as the JSON format, starts on `--depth 0`, and `--repo` defaults to the current
 directory:
 
 ```bash
-"$AETHYME_BIN" explore --request "<user request>" --format brief
+"$AETHYME_BIN" explore --request "<user request>" --words "<likely names>" --format brief
 ```
+
+`--words` holds names you guess the code uses, for example
+`--words "RetryPolicy backoff max_attempts retry.ts"` for "how long do we wait
+before trying again?". They are searched on their own and the two rankings are
+merged. Guess 4 to 8 specific names; wrong ones cost places, so leave out
+generic words such as `handler` or `utils`. If the file is not in the list,
+search again with other names, or read the names the first files use.
 
 When you need the machine-readable document (audit, a later `--detail full`
 comparison, or more than two spans), make one bounded JSON call instead. Save
