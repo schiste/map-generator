@@ -40,10 +40,10 @@ Explore is a ranked text search. It is a navigation aid, not an authority: verif
 every result against source. Skip it when `rg` or a direct read already answers.
 
 1. One call for the common case. It prints the compact projection and the top
-   2 verified source spans (at most 80 lines each):
+   2 verified source spans. Guess 4 to 8 names the code is likely to use:
 
 ```bash
-"$AETHYME_BIN" explore --repo "$REPO" --request "<user request>" --format brief
+"$AETHYME_BIN" explore --repo "$REPO" --request "<user request>" --words "<likely names>" --format brief
 ```
 
 2. When you need the JSON (audit, a deeper follow-up, or more than two spans),
